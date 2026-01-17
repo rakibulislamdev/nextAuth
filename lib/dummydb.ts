@@ -1,21 +1,33 @@
-const adminUser = {
-  id: crypto.randomUUID(),
-  name: "Admin User",
-  email: "admin@example.com",
-  password: "$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5GyWk5xJK3qW6", // পাসওয়ার্ড: 123456
-  role: "admin",
+import fs from "fs/promises";
+import path from "path";
+
+const filePath = path.join(process.cwd(), "lib", "data.json");
+
+// ডাটা ফাইল থেকে ইউজারদের রিড করার ফাংশন
+const readUsers = async () => {
+  try {
+    const data = await fs.readFile(filePath, "utf-8");
+    const parsedData = JSON.parse(data);
+    return parsedData.users || [];
+  } catch (error) {
+    // যদি ফাইল না পাওয়া যায় বা এরর হয়, খালি অ্যারে রিটার্ন করুন
+    return [];
+  }
 };
 
-export const users: any[] = [];
+// ডাটা ফাইলে ইউজারদের সেভ করার ফাংশন
+const writeUsers = async (users: any[]) => {
+  try {
+    await fs.writeFile(filePath, JSON.stringify({ users }, null, 2));
+  } catch (error) {
+    console.error("Failed to write users to file", error);
+  }
+};
 
-users.push(adminUser);
-
-export const findUserByEmail = (email: string) => {
+export const findUserByEmail = async (email: string) => {
+  const users = await readUsers();
+  console.log(`>>> Searching for ${email}. DB has ${users.length} users.`);
   return users.find((user) => user.email === email);
-};
-
-export const findUserById = (id: string) => {
-  return users.find((user) => user.id === id);
 };
 
 export const createUser = async (
@@ -23,7 +35,9 @@ export const createUser = async (
   password: string,
   name: string,
 ) => {
-  const existingUser = findUserByEmail(email);
+  const users = await readUsers();
+
+  const existingUser = users.find((user) => user.email === email);
   if (existingUser) {
     throw new Error("User already exists");
   }
@@ -40,5 +54,8 @@ export const createUser = async (
   };
 
   users.push(newUser);
+  await writeUsers(users); // নতুন ইউজার ফাইলে সেভ করা হচ্ছে
+
+  console.log(">>> New User Added. Total Users:", users.length);
   return newUser;
 };

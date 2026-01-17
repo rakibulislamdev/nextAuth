@@ -1,3 +1,5 @@
+"use client"
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
@@ -40,9 +42,6 @@ export default function RegisterForm() {
                 setError(data.message || "Registration failed")
             }
 
-
-            e.currentTarget.reset()
-
         } catch (error) {
             console.log((error as Error).message)
             setError((error as Error).message || "Something went wrong")
@@ -70,7 +69,7 @@ export default function RegisterForm() {
             </div>
 
             <div>
-                <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
+                <label htmlFor="Email" className="block text-sm font-medium text-foreground mb-2">
                     Email Address
                 </label>
                 <Input
@@ -83,7 +82,7 @@ export default function RegisterForm() {
             </div>
 
             <div>
-                <label htmlFor="password" className="block text-sm font-medium text-foreground mb-2">
+                <label htmlFor="Password" className="block text-sm font-medium text-foreground mb-2">
                     Password
                 </label>
                 <Input

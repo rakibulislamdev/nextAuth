@@ -1,4 +1,4 @@
-"use client"
+
 
 import SocialLogin from "../login/_components/SocialLogin"
 import Link from "next/link"

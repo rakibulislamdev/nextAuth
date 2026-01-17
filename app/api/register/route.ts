@@ -6,12 +6,19 @@ export async function POST(request: Request) {
   try {
     const { fullName, email, password } = await request.json();
 
+    if (!fullName || !email || !password) {
+      return NextResponse.json(
+        { message: "All fields are required" },
+        { status: 400 },
+      );
+    }
+
     const isExistingUser = await findUserByEmail(email);
     if (isExistingUser) {
       throw new Error("User already exists");
     }
 
-    const hashPassword = await await bcrypt.hash(password, 10);
+    const hashPassword = await bcrypt.hash(password, 10);
     if (!hashPassword) {
       throw new Error("Invalid Credentials");
     }
